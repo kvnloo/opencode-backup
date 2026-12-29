@@ -1049,8 +1049,9 @@ export const make = (id: Environment.ID): Interface => {
       if (read && fsError.kind === "wrong_kind") return new WrongKind({ path, actual: fsError.actual })
       return new Failed({ path, cause: new Error(fsError.message) })
     }
-    const transient = error.code === Mux.ResetCode.Superseded || error.code === Mux.ResetCode.Cancel
-    return new Failed({ path, cause: error, ...(transient ? { transient: true } : {}) })
+    if (error.code === Mux.ResetCode.Superseded || error.code === Mux.ResetCode.Cancel)
+      return new Failed({ path, cause: new Unknown({ machine: id }), transient: true })
+    return new Failed({ path, cause: error })
   }
 
   const openBulkRead = (
